@@ -2,8 +2,8 @@
 # ADR-001: Pemilihan Strategi Rendering Modern
 
 - **Tanggal:** 2026-12-07
-- **Penyusun:** [Nama Lengkap] – 60900124070
-- **Proyek / Repositori:** tokokampus-rendering-lab – [Tautan GitHub]
+- **Penyusun:** A. Hasriayu – 60900124070
+- **Proyek / Repositori:** tokokampus-rendering-lab – https://github.com/andihasriayu/tokokampus-rendering-lab
 
 ## 1. Context (Konteks & Permasalahan)
 
@@ -19,12 +19,12 @@ Proyek tokokampus-rendering-lab merupakan aplikasi web berbasis Next.js App Rout
 
 Pengujian awal dilakukan pada halaman `/baseline-csr` dan `/isr` menggunakan Lighthouse serta Chrome DevTools.
 
-| Halaman / Rute | Strategi Awal | LCP (detik) | INP (ms) | CLS | Hambatan Utama |
+| Halaman / Rute | Strategi Awal | LCP (detik) | Interaksi lokal (ms) | CLS | Hambatan Utama |
 |---|---|---:|---:|---:|---|
 | `/baseline-csr` | CSR | 1,9 | 316* | 0,122 | Aktivitas JavaScript pada main thread cukup tinggi dan kemunculan banner terlambat menyebabkan pergeseran tata letak. |
 | `/isr` | ISR | 1,4 | 32* | 0 | Hasil interaksi lebih ringan, tetapi pembaruan data bergantung pada waktu revalidasi. |
 
-\*Nilai interaksi merupakan pengamatan lokal dari profiling, bukan INP resmi.
+*Nilai interaksi merupakan pengamatan lokal dari profiling, bukan INP resmi.*
 
 Hasil Lighthouse menunjukkan Performance CSR sebesar 92 dengan TBT 210 ms, sedangkan ISR memperoleh Performance 100 dengan TBT 80 ms.
 
@@ -48,24 +48,24 @@ Kami memutuskan menggunakan pendekatan hybrid rendering, yaitu memilih strategi 
 ## 3. Justification (Justifikasi Metrik & Arsitektur)
 
 1. **Halaman `/` dan `/ssg` menggunakan SSG.**
-   - Alasan Performa: HTML sudah tersedia sejak proses build sehingga halaman dapat disajikan dengan cepat tanpa rendering ulang pada setiap permintaan.
-   - Alasan Bisnis/SEO: Cocok untuk halaman publik yang kontennya relatif jarang berubah dan perlu ditemukan mesin pencari.
+   - **Alasan Performa:** HTML sudah tersedia sejak proses build sehingga halaman dapat disajikan dengan cepat tanpa rendering ulang pada setiap permintaan.
+   - **Alasan Bisnis/SEO:** Cocok untuk halaman publik yang kontennya relatif jarang berubah dan perlu ditemukan mesin pencari.
 
 2. **Halaman `/isr` menggunakan ISR.**
-   - Alasan Performa: Hasil pengujian menunjukkan LCP 1,4 detik dan CLS 0, lebih baik dibandingkan baseline CSR.
-   - Alasan Bisnis/SEO: Halaman dapat disajikan melalui cache dan diperbarui secara berkala tanpa membangun ulang seluruh aplikasi.
+   - **Alasan Performa:** Hasil pengujian menunjukkan LCP 1,4 detik dan CLS 0, lebih baik dibandingkan baseline CSR.
+   - **Alasan Bisnis/SEO:** Halaman dapat disajikan melalui cache dan diperbarui secara berkala tanpa membangun ulang seluruh aplikasi.
 
 3. **Halaman `/ssr` menggunakan SSR.**
-   - Alasan Performa: Data dapat diperbarui setiap permintaan sehingga sesuai untuk informasi yang sering berubah.
-   - Alasan Bisnis/SEO: HTML dibuat di server sehingga konten dapat tersedia bagi mesin pencari.
+   - **Alasan Performa:** Data dapat diperbarui setiap permintaan sehingga sesuai untuk informasi yang sering berubah.
+   - **Alasan Bisnis/SEO:** HTML dibuat di server sehingga konten dapat tersedia bagi mesin pencari.
 
 4. **Halaman `/streaming` menggunakan SSR dengan Streaming.**
-   - Alasan Performa: Konten utama dapat ditampilkan lebih dahulu, sedangkan bagian ulasan dimuat secara bertahap.
-   - Alasan Bisnis/SEO: Pengguna dapat melihat informasi utama tanpa harus menunggu seluruh bagian halaman selesai dimuat.
+   - **Alasan Performa:** Konten utama dapat ditampilkan lebih dahulu, sedangkan bagian ulasan dimuat secara bertahap.
+   - **Alasan Bisnis/SEO:** Pengguna dapat melihat informasi utama tanpa harus menunggu seluruh bagian halaman selesai dimuat.
 
 5. **Halaman `/baseline-csr` menggunakan CSR.**
-   - Alasan Performa: Strategi ini mendukung interaksi melalui browser, tetapi hasil profiling menunjukkan aktivitas JavaScript yang tinggi dan CLS 0,122.
-   - Alasan Bisnis/SEO: Cocok untuk bagian aplikasi yang membutuhkan interaksi pengguna, seperti keranjang belanja.
+   - **Alasan Performa:** Strategi ini mendukung interaksi melalui browser, tetapi hasil profiling menunjukkan aktivitas JavaScript yang tinggi dan CLS 0,122.
+   - **Alasan Bisnis/SEO:** Cocok untuk bagian aplikasi yang membutuhkan interaksi pengguna, seperti keranjang belanja.
 
 ## 4. Consequences (Konsekuensi & Mitigasi)
 
